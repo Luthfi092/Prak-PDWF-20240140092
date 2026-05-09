@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Kartu Anggota – UKM Musik UMY</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+
+  <style>
+    :root {
+      --gold:       #C9A84C;
+      --gold-light: #E8C96A;
+      --gold-dark:  #8B6914;
+      --cream:      #F5EDD6;
+      --dark:       #1A1208;
+      --surface:    #231A08;
+      --muted:      #6B5A2F;
+      --red-ukm:    #8B1A1A;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background-color: var(--dark);
+      color: var(--cream);
+      min-height: 100vh;
+    }
+
+    /* ── Grain overlay ─────────────────────────────────── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none; z-index: 0;
+    }
+
+    h1, h2, .display { font-family: 'Playfair Display', serif; }
+    code, .mono      { font-family: 'DM Mono', monospace; }
+
+    /* ── Card shell ─────────────────────────────────────── */
+    .member-card {
+      width: 340px;
+      border-radius: 16px;
+      background: linear-gradient(145deg, #2B1F08 0%, #1A1208 60%, #0E0C06 100%);
+      border: 1px solid var(--gold-dark);
+      position: relative;
+      overflow: hidden;
+      box-shadow:
+        0 0 0 1px rgba(201,168,76,.15),
+        0 20px 60px rgba(0,0,0,.8),
+        inset 0 1px 0 rgba(201,168,76,.25);
+      transition: transform .3s ease, box-shadow .3s ease;
+      cursor: default;
+    }
+    .member-card:hover {
+      transform: translateY(-6px) rotate(.4deg);
+      box-shadow:
+        0 0 0 1px rgba(201,168,76,.3),
+        0 32px 80px rgba(0,0,0,.9),
+        inset 0 1px 0 rgba(201,168,76,.4);
+    }
+
+    /* ── Decorative corner ornaments ───────────────────── */
+    .member-card::before,
+    .member-card::after {
+      content: '';
+      position: absolute;
+      width: 80px; height: 80px;
+      border: 1.5px solid rgba(201,168,76,.3);
+      border-radius: 4px;
+      pointer-events: none;
+    }
+    .member-card::before { top: -2px; left: -2px; border-right: none; border-bottom: none; }
+    .member-card::after  { bottom: -2px; right: -2px; border-left: none; border-top: none; }
+
+    /* ── Gold header stripe ─────────────────────────────── */
+    .card-header {
+      background: linear-gradient(90deg, var(--gold-dark) 0%, var(--gold) 50%, var(--gold-dark) 100%);
+      padding: 10px 20px;
+      display: flex; align-items: center; gap: 10px;
+      position: relative;
+    }
+    .card-header::after {
+      content: '';
+      position: absolute; bottom: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,.4), transparent);
+    }
+
+    /* ── Avatar ring ────────────────────────────────────── */
+    .avatar-wrap {
+      width: 68px; height: 68px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--gold) 0%, var(--gold-dark) 100%);
+      padding: 3px;
+      flex-shrink: 0;
+    }
+    .avatar-inner {
+      width: 100%; height: 100%;
+      border-radius: 50%;
+      overflow: hidden;
+      background: var(--surface);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 26px;
+      font-family: 'Playfair Display', serif;
+      color: var(--gold);
+      font-weight: 900;
+    }
+    .avatar-inner img { width: 100%; height: 100%; object-fit: cover; }
+
+    /* ── Instrument badge ───────────────────────────────── */
+    .instrument-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: rgba(201,168,76,.12);
+      border: 1px solid rgba(201,168,76,.35);
+      border-radius: 20px;
+      padding: 3px 10px;
+      font-size: 11px;
+      color: var(--gold-light);
+      letter-spacing: .05em;
+    }
+
+    /* ── Divider ───────────────────────────────────────── */
+    .gold-divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold-dark), transparent);
+      margin: 12px 20px;
+    }
+
+    /* ── ID stamp ──────────────────────────────────────── */
+    .id-stamp {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: .2em;
+      color: var(--muted);
+    }
+
+    /* ── Status dot ─────────────────────────────────────── */
+    .status-dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: #4ADE80;
+      box-shadow: 0 0 6px #4ADE80;
+      display: inline-block;
+      animation: pulse-dot 2s ease-in-out infinite;
+    }
+    @keyframes pulse-dot {
+      0%,100% { opacity:1; transform: scale(1); }
+      50%      { opacity:.6; transform: scale(.75); }
+    }
+
+    /* ── Musical staff deco ─────────────────────────────── */
+    .staff-deco {
+      position: absolute; bottom: 14px; right: 14px;
+      opacity: .06; pointer-events: none;
+      width: 90px;
+    }
+
+    /* ── Form card ──────────────────────────────────────── */
+    .form-card {
+      background: linear-gradient(145deg, #231A08, #1A1208);
+      border: 1px solid rgba(201,168,76,.2);
+      border-radius: 16px;
+    }
+
+    input, select, textarea {
+      background: rgba(255,255,255,.04);
+      border: 1px solid rgba(201,168,76,.25);
+      border-radius: 8px;
+      color: var(--cream);
+      width: 100%;
+      padding: 9px 13px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      outline: none;
+      transition: border-color .2s, background .2s;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--gold);
+      background: rgba(201,168,76,.07);
+    }
+    input::placeholder, textarea::placeholder { color: var(--muted); }
+    select option { background: var(--dark); color: var(--cream); }
+    label { font-size: 12px; color: var(--gold-light); letter-spacing: .06em; text-transform: uppercase; font-weight: 500; }
+
+    .btn-generate {
+      background: linear-gradient(90deg, var(--gold-dark), var(--gold), var(--gold-dark));
+      background-size: 200%;
+      color: var(--dark);
+      font-family: 'Playfair Display', serif;
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: .05em;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 28px;
+      cursor: pointer;
+      width: 100%;
+      transition: background-position .4s ease, transform .15s;
+    }
+    .btn-generate:hover { background-position: right; transform: scale(1.02); }
+    .btn-generate:active { transform: scale(.98); }
+
+    /* ── Print button ───────────────────────────────────── */
+    .btn-print {
+      background: transparent;
+      border: 1px solid var(--gold-dark);
+      color: var(--gold);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 12px;
+      border-radius: 8px;
+      padding: 7px 16px;
+      cursor: pointer;
+      transition: background .2s, color .2s;
+    }
+    .btn-print:hover { background: rgba(201,168,76,.12); }
+
+    /* ── Print media ─────────────────────────────────────── */
+    @media print {
+      body { background: white !important; }
+      body::before { display: none; }
+      .no-print { display: none !important; }
+      .member-card { box-shadow: none; border: 1px solid #ccc; break-inside: avoid; }
+    }
+
+    /* ── Stagger animation ──────────────────────────────── */
+    @keyframes card-in {
+      from { opacity: 0; transform: translateY(30px) scale(.95); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .card-animate { animation: card-in .5s cubic-bezier(.22,1,.36,1) both; }
+  </style>
+</head>
+<body class="relative z-10">
+
+  <!-- ══════════════ HERO HEADER ══════════════ -->
+  <header class="no-print text-center py-12 px-4 relative">
+    <div class="inline-flex items-center gap-3 mb-4">
+      <!-- UMY logo placeholder -->
+      <svg width="44" height="44" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="22" cy="22" r="21" stroke="#C9A84C" stroke-width="1.5"/>
+        <text x="22" y="28" text-anchor="middle" font-family="Playfair Display" font-size="14" font-weight="900" fill="#C9A84C">UMY</text>
+      </svg>
+      <span class="display text-3xl font-black tracking-wide" style="color:var(--gold)">UKM Musik UMY</span>
+    </div>
+    <p class="text-sm tracking-widest uppercase mono" style="color:var(--muted)">Generator Kartu Anggota Resmi</p>
+    <div class="mt-6" style="height:1px; background:linear-gradient(90deg,transparent,var(--gold-dark),transparent); max-width:400px; margin-inline:auto;"></div>
+  </header>
+
+  <!-- ══════════════ MAIN LAYOUT ══════════════ -->
+  <main class="max-w-5xl mx-auto px-4 pb-20 grid gap-12 lg:grid-cols-2 items-start">
+
+    <!-- ── FORM ── -->
+    <section class="no-print form-card p-7 sticky top-6">
+      <h2 class="display text-xl font-bold mb-6" style="color:var(--gold)">✦ Data Anggota</h2>
+
+      <div class="grid gap-4">
+
+        <!-- Nama -->
+        <div>
+          <label class="block mb-1">Nama Lengkap</label>
+          <input type="text" id="f-nama" placeholder="cth. Ahmad Fauzi Ramadhan"/>
+        </div>
+
+        <!-- NIM -->
+        <div>
+          <label class="block mb-1">NIM</label>
+          <input type="text" id="f-nim" placeholder="cth. 20230012345" maxlength="12"/>
+        </div>
+
+        <!-- Prodi -->
+        <div>
+          <label class="block mb-1">Program Studi</label>
+          <input type="text" id="f-prodi" placeholder="cth. Teknik Informatika"/>
+        </div>
+
+        <!-- Angkatan -->
+        <div>
+          <label class="block mb-1">Angkatan</label>
+          <input type="number" id="f-angkatan" placeholder="cth. 2023" min="2000" max="2099"/>
+        </div>
+
+        <!-- Instrumen -->
+        <div>
+          <label class="block mb-1">Instrumen / Divisi</label>
+          <select id="f-instrumen">
+            <option value="">-- Pilih Instrumen --</option>
+            <option>🎸 Gitar Elektrik</option>
+            <option>🎸 Gitar Bass</option>
+            <option>🎹 Keyboard / Piano</option>
+            <option>🥁 Drum / Perkusi</option>
+            <option>🎤 Vokal</option>
+            <option>🎻 Biola</option>
+            <option>🎷 Saxofon</option>
+            <option>🎺 Trompet</option>
+            <option>🎵 Flute</option>
+            <option>🎙️ Produksi Musik</option>
+            <option>⚙️ Pengurus / Humas</option>
+          </select>
+        </div>
+
+        <!-- Jabatan -->
+        <div>
+          <label class="block mb-1">Jabatan</label>
+          <select id="f-jabatan">
+            <option value="">-- Pilih Jabatan --</option>
+            <option>Anggota Aktif</option>
+            <option>Ketua Umum</option>
+            <option>Wakil Ketua</option>
+            <option>Sekretaris</option>
+            <option>Bendahara</option>
+            <option>Koordinator Divisi</option>
+            <option>Anggota Magang</option>
+          </select>
+        </div>
+
+        <!-- Masa berlaku -->
+        <div>
+          <label class="block mb-1">Masa Berlaku (Tahun)</label>
+          <input type="number" id="f-masa" placeholder="cth. 2025" min="2020" max="2099"/>
+        </div>
+
+        <!-- Foto URL (opsional) -->
+        <div>
+          <label class="block mb-1">URL Foto (opsional)</label>
+          <input type="text" id="f-foto" placeholder="https://i.imgur.com/abc.jpg"/>
+        </div>
+
+      </div>
+
+      <button class="btn-generate mt-6" onclick="generateCard()">Generate Kartu ✦</button>
+    </section>
+
+    <!-- ── OUTPUT AREA ── -->
+    <section>
+      <div id="card-output" class="flex flex-col items-center gap-6">
+        <!-- Placeholder state -->
+        <div class="text-center py-20 opacity-30" id="empty-state">
+          <svg width="64" height="64" viewBox="0 0 64 64" fill="none" class="mx-auto mb-4">
+            <rect x="8" y="12" width="48" height="40" rx="6" stroke="#C9A84C" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <path d="M22 32 Q32 22 42 32 Q32 42 22 32Z" stroke="#C9A84C" stroke-width="1.2" fill="none"/>
+            <circle cx="32" cy="32" r="4" stroke="#C9A84C" stroke-width="1.2"/>
+          </svg>
+          <p class="display text-lg" style="color:var(--gold)">Kartu belum digenerate</p>
+          <p class="text-sm mt-1" style="color:var(--muted)">Isi form lalu klik Generate</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ══════════════ JAVASCRIPT DOM GENERATOR ══════════════ -->
+  <script src="script.js"></script>
+</body>
+</html>
